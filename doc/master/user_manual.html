@@ -226,7 +226,8 @@ e.g.: -d INFO:LOG_LOCAL5
       <em class="replaceable"><code>min_port</code></em>] [<code class="option">-M</code>
       <em class="replaceable"><code>max_port</code></em>] [<code class="option">-u</code>
       <em class="replaceable"><code>uname[<span class="optional">:gname</span>]</code></em>] [<code class="option">-w</code>
-      <em class="replaceable"><code>sock_mode</code></em>] [<code class="option">-F</code>] [<code class="option">-i</code>] [<code class="option">-n</code>
+      <em class="replaceable"><code>sock_mode</code></em>] [<code class="option">--file_mode</code>
+      <em class="replaceable"><code>mode</code></em>] [<code class="option">-F</code>] [<code class="option">-i</code>] [<code class="option">-n</code>
       <em class="replaceable"><code>timeout_socket</code></em>] [<code class="option">-P</code>] [<code class="option">-a</code>] [<code class="option">-d</code>
       <em class="replaceable"><code>log_level[<span class="optional">:log_facility</span>]</code></em>] [<code class="option">-W</code>
       <em class="replaceable"><code>setup_ttl</code></em>] [<code class="option">--force_asymmetric</code>] [<code class="option">-b</code>] [<code class="option">-c</code>
@@ -340,9 +341,18 @@ e.g.: -d INFO:LOG_LOCAL5
         <em class="replaceable"><code>uname[<span class="optional">:gname</span>]</code></em></span></dt><dd><p>Switch rtpproxy to UID identified by the
           <em class="replaceable"><code>uname</code></em> and optional GID identified by
           <em class="replaceable"><code>gname</code></em> when proxy is up and
-          running.</p></dd><dt><span class="term"><code class="option">-w</code> <em class="replaceable"><code>sock_mode</code></em></span></dt><dd><p>Set access mode for the controlling UNIX-socket (if used).
-          Only applies if rtpproxy runs under a different GID using
-          <code class="option">-u</code> option.</p></dd><dt><span class="term"><code class="option">-F</code></span></dt><dd><p>By default the rtpproxy will warn user if running as superuser
+          running.</p></dd><dt><span class="term"><code class="option">-w</code> <em class="replaceable"><code>sock_mode</code></em></span></dt><dd><p>Set access mode for the controlling UNIX-socket (if used),
+          in octal (0000 through 7777). Only applies if rtpproxy runs under
+          a different GID using <code class="option">-u</code> option; the default in
+          that case is 0755. The mode is applied with chmod, so the umask
+          does not further restrict it.</p></dd><dt><span class="term"><code class="option">--file_mode</code> <em class="replaceable"><code>mode</code></em></span></dt><dd><p>Set the creation mode for recordings and acct_csv accounting
+          files, in octal (0000 through 0777), using the same syntax as
+          <code class="option">-w</code>. The default is 0640 (owner read/write and
+          group read). The inherited umask further restricts this mode.
+          For example, --file_mode 0644 permits world-readable data files
+          with umask 022 or 000. Existing files are not chmodded. The pidfile
+          uses 0644, also restricted by the umask, independently of this
+          option.</p></dd><dt><span class="term"><code class="option">-F</code></span></dt><dd><p>By default the rtpproxy will warn user if running as superuser
           (UID 0) in local control mode and refuse to run in remote control
           mode at all. This switch removes the check.</p></dd><dt><span class="term"><code class="option">-i</code></span></dt><dd><p>Enable independent RTP activity timeout mode. By default, a
           timeout (which results in automatic destruction of the session) can
@@ -422,7 +432,7 @@ e.g.: -d INFO:LOG_LOCAL5
       package and the best course of actions is to use that facility.</p><p>However, if you are a package maintainer or system builder you
       might need to create such configuration from scratch. In the next
       sections we would provide some basic guidelines on how to launch
-      RTPProxy in some common cases.</p><div class="simplesect" id="id2173"><div class="titlepage"><div><div><h3 class="title">Systemd based systems</h3></div></div></div><p>On most modern Linux-based systems
+      RTPProxy in some common cases.</p><div class="simplesect" id="id2183"><div class="titlepage"><div><div><h3 class="title">Systemd based systems</h3></div></div></div><p>On most modern Linux-based systems
         <span class="application">systemd</span> is the recommended method to start
         the RTPProxy.</p><pre class="programlisting" id="rtpproxy.service">[Unit]
 Description=RTPProxy media server
@@ -560,7 +570,7 @@ bash&gt; sudo systemctl start rtpproxy.service</pre><p>At this stage,
       <code class="literal">&amp;&amp;</code> too. A failed sub-command is reported as
       a negative number, while one with no output is reported as
       <code class="literal">0</code>, or omitted when no sub-command after it has any
-      output.</p><div class="table" id="id2291"><p class="title"><strong>Table 1. Modules</strong></p><div class="table-contents"><table class="table" summary="Modules" style="border-collapse: collapse;border-top: 1px solid ; border-bottom: 1px solid ; border-left: 1px solid ; border-right: 1px solid ; "><colgroup><col /><col /><col /></colgroup><thead><tr><th style="border-right: 1px solid ; border-bottom: 1px solid ; ">Module</th><th style="border-right: 1px solid ; border-bottom: 1px solid ; ">ID</th><th style="border-bottom: 1px solid ; ">Purpose</th></tr></thead><tbody><tr><td style="border-right: 1px solid ; border-bottom: 1px solid ; "><a class="link" href="#mod.acct_csv" title="acct_csv">acct_csv</a></td><td style="border-right: 1px solid ; border-bottom: 1px solid ; ">1</td><td style="border-bottom: 1px solid ; ">Per-session accounting into a CSV file</td></tr><tr><td style="border-right: 1px solid ; border-bottom: 1px solid ; "><a class="link" href="#mod.acct_rtcp_hep" title="acct_rtcp_hep">acct_rtcp_hep</a></td><td style="border-right: 1px solid ; border-bottom: 1px solid ; ">2</td><td style="border-bottom: 1px solid ; ">Reporting RTCP to a HEP (Homer) collector</td></tr><tr><td style="border-right: 1px solid ; border-bottom: 1px solid ; "><a class="link" href="#mod.catch_dtmf" title="catch_dtmf">catch_dtmf</a></td><td style="border-right: 1px solid ; border-bottom: 1px solid ; ">3</td><td style="border-bottom: 1px solid ; ">Notifying the call controller of DTMF events</td></tr><tr><td style="border-right: 1px solid ; border-bottom: 1px solid ; "><a class="link" href="#mod.dtls_gw" title="dtls_gw">dtls_gw</a></td><td style="border-right: 1px solid ; border-bottom: 1px solid ; ">4</td><td style="border-bottom: 1px solid ; ">Gateway between plain RTP and DTLS-SRTP</td></tr><tr><td style="border-right: 1px solid ; "><a class="link" href="#mod.ice_lite" title="ice_lite">ice_lite</a></td><td style="border-right: 1px solid ; ">5</td><td style="">ICE-Lite and RTCP multiplexing</td></tr></tbody></table></div></div><br class="table-break" /></div><div class="section" id="mod.acct_csv"><div class="titlepage"><div><div><h2 class="title">acct_csv</h2></div></div></div><p>Writes one record with the session's statistics into a CSV file
+      output.</p><div class="table" id="id2301"><p class="title"><strong>Table 1. Modules</strong></p><div class="table-contents"><table class="table" summary="Modules" style="border-collapse: collapse;border-top: 1px solid ; border-bottom: 1px solid ; border-left: 1px solid ; border-right: 1px solid ; "><colgroup><col /><col /><col /></colgroup><thead><tr><th style="border-right: 1px solid ; border-bottom: 1px solid ; ">Module</th><th style="border-right: 1px solid ; border-bottom: 1px solid ; ">ID</th><th style="border-bottom: 1px solid ; ">Purpose</th></tr></thead><tbody><tr><td style="border-right: 1px solid ; border-bottom: 1px solid ; "><a class="link" href="#mod.acct_csv" title="acct_csv">acct_csv</a></td><td style="border-right: 1px solid ; border-bottom: 1px solid ; ">1</td><td style="border-bottom: 1px solid ; ">Per-session accounting into a CSV file</td></tr><tr><td style="border-right: 1px solid ; border-bottom: 1px solid ; "><a class="link" href="#mod.acct_rtcp_hep" title="acct_rtcp_hep">acct_rtcp_hep</a></td><td style="border-right: 1px solid ; border-bottom: 1px solid ; ">2</td><td style="border-bottom: 1px solid ; ">Reporting RTCP to a HEP (Homer) collector</td></tr><tr><td style="border-right: 1px solid ; border-bottom: 1px solid ; "><a class="link" href="#mod.catch_dtmf" title="catch_dtmf">catch_dtmf</a></td><td style="border-right: 1px solid ; border-bottom: 1px solid ; ">3</td><td style="border-bottom: 1px solid ; ">Notifying the call controller of DTMF events</td></tr><tr><td style="border-right: 1px solid ; border-bottom: 1px solid ; "><a class="link" href="#mod.dtls_gw" title="dtls_gw">dtls_gw</a></td><td style="border-right: 1px solid ; border-bottom: 1px solid ; ">4</td><td style="border-bottom: 1px solid ; ">Gateway between plain RTP and DTLS-SRTP</td></tr><tr><td style="border-right: 1px solid ; "><a class="link" href="#mod.ice_lite" title="ice_lite">ice_lite</a></td><td style="border-right: 1px solid ; ">5</td><td style="">ICE-Lite and RTCP multiplexing</td></tr></tbody></table></div></div><br class="table-break" /></div><div class="section" id="mod.acct_csv"><div class="titlepage"><div><div><h2 class="title">acct_csv</h2></div></div></div><p>Writes one record with the session's statistics into a CSV file
       for each session, when the session ends. A header line with the column
       names is written when the file is created. The columns include the
       Call-ID, the from-tag, the session setup and teardown times, and the
